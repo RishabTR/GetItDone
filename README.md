@@ -37,6 +37,8 @@ In Cloudflare Workers, add these under **Settings → Variables and Secrets** fo
 
 Verify the sender domain in Resend before testing. The form supports an optional design-document attachment up to 10 MB.
 
+For initial testing without a custom domain, set `EMAIL_FROM` to `onboarding@resend.dev` and set `CONTACT_EMAIL` to the same inbox used for your Resend account. Resend restricts that test sender to the account inbox; use a verified domain later for production delivery.
+
 ## Next pass after hosting
 
 - Replace the default Cloudflare URL in your social preview and canonical metadata with the final domain.

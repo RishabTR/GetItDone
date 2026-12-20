@@ -3,6 +3,8 @@ const existingFields = document.querySelector('#existing-fields');
 const typeInputs = document.querySelectorAll('input[name="project_type"]');
 const status = document.querySelector('#form-status');
 const submitButton = form.querySelector('button[type="submit"]');
+const successOverlay = document.querySelector('#success-overlay');
+const successClose = document.querySelector('#success-close');
 
 function toggleExistingFields() {
   const existing = document.querySelector('input[name="project_type"]:checked')?.value === 'Existing project';
@@ -14,6 +16,13 @@ function toggleExistingFields() {
 
 typeInputs.forEach((input) => input.addEventListener('change', toggleExistingFields));
 toggleExistingFields();
+
+function closeSuccessMessage() {
+  document.body.classList.remove('success-state');
+  successOverlay.setAttribute('aria-hidden', 'true');
+}
+
+successClose.addEventListener('click', closeSuccessMessage);
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -31,7 +40,10 @@ form.addEventListener('submit', async (event) => {
     if (!response.ok) throw new Error(result.error || 'The enquiry could not be sent.');
     form.reset();
     toggleExistingFields();
-    status.textContent = 'Thanks — your idea is on its way. I’ll be in touch after the first POC review.';
+    status.textContent = 'Thanks — your idea is on its way.';
+    successOverlay.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('success-state');
+    window.setTimeout(() => successClose.focus(), 1450);
   } catch (error) {
     status.textContent = error.message || 'The enquiry could not be sent right now. Please try again in a moment.';
   } finally {
