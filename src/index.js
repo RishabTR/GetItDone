@@ -1,4 +1,5 @@
 const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export default {
   async fetch(request, env) {
@@ -33,6 +34,10 @@ async function handleEnquiry(request, env) {
 
   if (!name || !email || !projectDomain || !ideaDescription) {
     return json({ error: 'Please complete the required fields.' }, 400);
+  }
+
+  if (!isValidEmail(email)) {
+    return json({ error: 'Please enter a valid email address.' }, 400);
   }
 
   const missingVariables = ['RESEND_API_KEY', 'CONTACT_EMAIL', 'EMAIL_FROM'].filter((key) => !env[key]);
@@ -86,6 +91,10 @@ async function handleEnquiry(request, env) {
 
 function text(form, key) {
   return String(form.get(key) || '').trim();
+}
+
+function isValidEmail(value) {
+  return value.length <= 254 && EMAIL_PATTERN.test(value);
 }
 
 function escapeHtml(value) {
