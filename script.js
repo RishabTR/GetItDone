@@ -2,6 +2,7 @@ const form = document.querySelector('#enquiry-form');
 const existingFields = document.querySelector('#existing-fields');
 const typeInputs = document.querySelectorAll('input[name="project_type"]');
 const status = document.querySelector('#form-status');
+const submitButton = form.querySelector('button[type="submit"]');
 
 function toggleExistingFields() {
   const existing = document.querySelector('input[name="project_type"]:checked')?.value === 'Existing project';
@@ -14,13 +15,25 @@ function toggleExistingFields() {
 typeInputs.forEach((input) => input.addEventListener('change', toggleExistingFields));
 toggleExistingFields();
 
-form.addEventListener('submit', (event) => {
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
   const attachment = form.querySelector('input[type="file"]');
   if (attachment.files[0] && attachment.files[0].size > 10 * 1024 * 1024) {
-    event.preventDefault();
     status.textContent = 'That attachment is over 10 MB. Please choose a smaller file.';
     attachment.focus();
     return;
   }
-  status.textContent = 'Opening the secure submission…';
+  submitButton.disabled = true;
+  status.textContent = 'Sending your enquiry securely…';
+  try {
+    const response = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+    if (!response.ok) throw new Error('The enquiry could not be sent.');
+    form.reset();
+    toggleExistingFields();
+    status.textContent = 'Thanks — your idea is on its way. I’ll be in touch after the first POC review.';
+  } catch (error) {
+    status.textContent = 'The enquiry could not be sent right now. Please try again in a moment.';
+  } finally {
+    submitButton.disabled = false;
+  }
 });

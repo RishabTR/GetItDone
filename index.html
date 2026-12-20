@@ -42,6 +42,7 @@
           <div class="hero-visual" aria-label="Abstract network traffic visualisation" role="img">
             <div class="visual-glow"></div>
             <div class="visual-grid"></div>
+            <span class="shooting-star" aria-hidden="true"><i></i></span>
             <div class="signal signal-a"><span></span></div>
             <div class="signal signal-b"><span></span></div>
             <div class="signal signal-c"><span></span></div>
@@ -50,7 +51,7 @@
             <div class="core"><span class="core-pulse"></span><strong>POC</strong><small>in motion</small></div>
             <div class="metric metric-top"><span>LIVE TRACE</span><strong>98.4%</strong></div>
             <div class="metric metric-bottom"><span>REQUESTS / SEC</span><strong>2,481</strong></div>
-            <div class="visual-caption"><span class="caption-line"></span> observe · model · build</div>
+            <div class="visual-caption"><span class="caption-line"></span> rare signal · worth noticing</div>
           </div>
         </section>
 
@@ -81,12 +82,10 @@
             <div class="eyebrow">Open a conversation</div>
             <h2 id="enquiry-title">Tell me what<br /><em>you’re building.</em></h2>
             <p>No polished brief required. A rough idea is enough to start. I’ll review it, create the initial POC, then reach out with the analysis, recommended way forward, and pricing.</p>
-            <div class="email-note"><span class="email-icon">@</span><span>Submissions go directly to<br /><strong>rishab.official.8@gmail.com</strong></span></div>
+            <div class="email-note"><span class="email-icon">↗</span><span>Private by design<br /><strong>Your enquiry is routed securely.</strong></span></div>
           </div>
-          <form class="enquiry-form" id="enquiry-form" action="https://formsubmit.co/rishab.official.8@gmail.com" method="POST" enctype="multipart/form-data">
-            <input type="hidden" name="_subject" value="New GetItDone project enquiry" />
-            <input type="hidden" name="_template" value="table" />
-            <input type="hidden" name="_captcha" value="false" />
+          <form class="enquiry-form" id="enquiry-form" action="/api/enquiry" method="POST" enctype="multipart/form-data">
+            <label class="honeypot" aria-hidden="true">Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
             <div class="form-row two-col">
               <label>What should I call you?<input type="text" name="name" placeholder="Your name" autocomplete="name" required /></label>
               <label>Best email to reach you<input type="email" name="email" placeholder="you@company.com" autocomplete="email" required /></label>
@@ -116,7 +115,7 @@
       <footer class="site-footer">
         <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>GetItDone<span class="brand-dot">.</span></span></a>
         <span>Good ideas deserve a first proof.</span>
-        <a href="mailto:rishab.official.8@gmail.com">rishab.official.8@gmail.com ↗</a>
+        <a href="#enquiry">Private enquiry channel ↗</a>
       </footer>
     </div>
     <script src="script.js"></script>
