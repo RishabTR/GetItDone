@@ -35,7 +35,9 @@ async function handleEnquiry(request, env) {
     return json({ error: 'Please complete the required fields.' }, 400);
   }
 
-  if (!env.RESEND_API_KEY || !env.CONTACT_EMAIL || !env.EMAIL_FROM) {
+  const missingVariables = ['RESEND_API_KEY', 'CONTACT_EMAIL', 'EMAIL_FROM'].filter((key) => !env[key]);
+  if (missingVariables.length) {
+    console.error('email_delivery_not_configured', { missingVariables });
     return json({ error: 'Email delivery is not configured yet.' }, 500);
   }
 
@@ -51,24 +53,32 @@ async function handleEnquiry(request, env) {
     });
   }
 
-  const response = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${env.RESEND_API_KEY}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      from: env.EMAIL_FROM,
-      to: [env.CONTACT_EMAIL],
-      reply_to: email,
-      subject: `GetItDone enquiry: ${projectDomain}`,
-      html: buildEmail({ name, email, projectDomain, projectType, ideaDescription, designDocument, developmentProgress }),
-      attachments,
-    }),
-  });
+  let response;
+  try {
+    response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${env.RESEND_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: env.EMAIL_FROM,
+        to: [env.CONTACT_EMAIL],
+        reply_to: email,
+        subject: `GetItDone enquiry: ${projectDomain}`,
+        html: buildEmail({ name, email, projectDomain, projectType, ideaDescription, designDocument, developmentProgress }),
+        attachments,
+      }),
+    });
+  } catch (error) {
+    console.error('resend_request_failed', { message: error instanceof Error ? error.message : String(error) });
+    return json({ error: 'The email provider could not be reached. Please try again shortly.' }, 502);
+  }
 
   if (!response.ok) {
-    return json({ error: 'The email provider could not accept the enquiry.' }, 502);
+    const providerMessage = await response.text();
+    console.error('resend_rejected_message', { status: response.status, message: providerMessage.slice(0, 500) });
+    return json({ error: 'The email provider rejected the message. Check the verified sender configuration.' }, 502);
   }
 
   return json({ ok: true });

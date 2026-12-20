@@ -27,12 +27,13 @@ form.addEventListener('submit', async (event) => {
   status.textContent = 'Sending your enquiry securely…';
   try {
     const response = await fetch(form.action, { method: 'POST', body: new FormData(form) });
-    if (!response.ok) throw new Error('The enquiry could not be sent.');
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || 'The enquiry could not be sent.');
     form.reset();
     toggleExistingFields();
     status.textContent = 'Thanks — your idea is on its way. I’ll be in touch after the first POC review.';
   } catch (error) {
-    status.textContent = 'The enquiry could not be sent right now. Please try again in a moment.';
+    status.textContent = error.message || 'The enquiry could not be sent right now. Please try again in a moment.';
   } finally {
     submitButton.disabled = false;
   }
