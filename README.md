@@ -19,8 +19,8 @@ npx wrangler pages dev .
 ## Deploy to Cloudflare Pages
 
 1. Push this folder to a GitHub repository.
-2. In Cloudflare Pages, choose **Create a project → Connect to Git**.
-3. Use `main` as the production branch, leave the build command empty, and set the output directory to `/`.
+2. In Cloudflare Pages, choose **Create a project → Connect to Git** (choose Pages, not a standalone Worker).
+3. Use `main` as the production branch, set the build command to `exit 0`, and set the output directory to `.` (the repository root).
 4. Deploy.
 
 There is no framework or build step.
