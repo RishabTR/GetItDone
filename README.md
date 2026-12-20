@@ -32,7 +32,7 @@ The form posts to `/api/enquiry`, handled by the Worker in `src/index.js`. The d
 In Cloudflare Workers, add these under **Settings → Variables and Secrets** for Production (and Preview if needed):
 
 - `CONTACT_EMAIL` — the inbox that should receive enquiries, stored as a Secret
-- `EMAIL_FROM` — a sender on your Cloudflare Email Service domain, for example `GetItDone <hello@yourdomain.com>`, stored as a Secret
+- `EMAIL_FROM` — a sender address on your Cloudflare Email Service domain, for example `hello@yourdomain.com`, stored as a Secret
 
 Before testing, onboard and verify the sending domain in **Compute → Email Service → Email Sending**. On the Workers Free plan, verify the destination inbox in Email Service as well. The form supports an optional design-document attachment up to 10 MB.
 
