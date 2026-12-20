@@ -33,7 +33,7 @@ In Cloudflare Workers, add these under **Settings → Variables and Secrets** fo
 
 - `RESEND_API_KEY` — a Resend API key, stored as a secret
 - `CONTACT_EMAIL` — the inbox that should receive enquiries
-- `EMAIL_FROM` — a verified sender, for example `GetItDone <hello@yourdomain.com>`
+- `EMAIL_FROM` — declared safely in `wrangler.jsonc` under `vars`; use `onboarding@resend.dev` for initial testing
 
 Verify the sender domain in Resend before testing. The form supports an optional design-document attachment up to 10 MB.
 
