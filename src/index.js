@@ -1,6 +1,21 @@
 const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 
-export async function onRequestPost({ request, env }) {
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+
+    if (url.pathname === '/api/enquiry') {
+      if (request.method !== 'POST') {
+        return new Response('Method not allowed', { status: 405 });
+      }
+      return handleEnquiry(request, env);
+    }
+
+    return env.ASSETS.fetch(request);
+  },
+};
+
+async function handleEnquiry(request, env) {
   const form = await request.formData();
 
   // Quiet honeypot for basic bot submissions.
