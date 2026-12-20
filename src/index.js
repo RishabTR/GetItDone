@@ -40,7 +40,7 @@ async function handleEnquiry(request, env) {
     return json({ error: 'Please enter a valid email address.' }, 400);
   }
 
-  const missingVariables = ['RESEND_API_KEY', 'CONTACT_EMAIL', 'EMAIL_FROM'].filter((key) => !env[key]);
+  const missingVariables = ['CONTACT_EMAIL', 'EMAIL_FROM'].filter((key) => !env[key]);
   if (missingVariables.length) {
     console.error('email_delivery_not_configured', { missingVariables });
     return json({ error: 'Email delivery is not configured yet.' }, 500);
@@ -55,38 +55,36 @@ async function handleEnquiry(request, env) {
     attachments.push({
       filename: attachment.name || 'design-document',
       content: await toBase64(await attachment.arrayBuffer()),
+      type: attachment.type || 'application/octet-stream',
+      disposition: 'attachment',
     });
   }
 
   let response;
   try {
-    response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${env.RESEND_API_KEY}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        from: env.EMAIL_FROM,
-        to: [env.CONTACT_EMAIL],
-        reply_to: email,
-        subject: `GetItDone enquiry: ${projectDomain}`,
-        html: buildEmail({ name, email, projectDomain, projectType, ideaDescription, designDocument, developmentProgress }),
-        attachments,
-      }),
+    response = await env.EMAIL.send({
+      from: env.EMAIL_FROM,
+      to: [env.CONTACT_EMAIL],
+      replyTo: email,
+      subject: `GetItDone enquiry: ${projectDomain}`,
+      html: buildEmail({ name, email, projectDomain, projectType, ideaDescription, designDocument, developmentProgress }),
+      text: buildPlainText({ name, email, projectDomain, projectType, ideaDescription, designDocument, developmentProgress }),
+      attachments,
     });
   } catch (error) {
-    console.error('resend_request_failed', { message: error instanceof Error ? error.message : String(error) });
-    return json({ error: 'The email provider could not be reached. Please try again shortly.' }, 502);
+    const code = error && typeof error === 'object' && 'code' in error ? error.code : undefined;
+    const message = error instanceof Error ? error.message : String(error);
+    console.error('cloudflare_email_send_failed', { code, message });
+    if (code === 'E_RECIPIENT_PLAN_RESTRICTED' || code === 'E_RECIPIENT_NOT_ALLOWED') {
+      return json({ error: 'The destination inbox must be verified in Cloudflare Email Service first.' }, 502);
+    }
+    if (code === 'E_SENDER_NOT_VERIFIED' || code === 'E_SENDER_DOMAIN_NOT_AVAILABLE' || code === 'E_SENDER_DOMAIN_NOT_CONFIGURED') {
+      return json({ error: 'The sender domain is not verified or enabled for Cloudflare Email Service.' }, 502);
+    }
+    return json({ error: 'Cloudflare could not send the enquiry. Please try again shortly.' }, 502);
   }
 
-  if (!response.ok) {
-    const providerMessage = await response.text();
-    console.error('resend_rejected_message', { status: response.status, message: providerMessage.slice(0, 500) });
-    return json({ error: 'The email provider rejected the message. Check the verified sender configuration.' }, 502);
-  }
-
-  return json({ ok: true });
+  return json({ ok: true, messageId: response.messageId });
 }
 
 function text(form, key) {
@@ -109,6 +107,19 @@ function row(label, value) {
 
 function buildEmail(data) {
   return `<div style="font-family:Arial,sans-serif;color:#101828"><h2>New GetItDone enquiry</h2><table>${row('Name', data.name)}${row('Reply email', data.email)}${row('Project domain', data.projectDomain)}${row('Project type', data.projectType)}${row('Idea / problem', data.ideaDescription)}${row('Design document', data.designDocument)}${row('Development progress', data.developmentProgress)}</table></div>`;
+}
+
+function buildPlainText(data) {
+  return [
+    'New GetItDone enquiry',
+    `Name: ${data.name}`,
+    `Reply email: ${data.email}`,
+    `Project domain: ${data.projectDomain}`,
+    `Project type: ${data.projectType}`,
+    `Idea / problem: ${data.ideaDescription}`,
+    `Design document: ${data.designDocument || '—'}`,
+    `Development progress: ${data.developmentProgress || '—'}`,
+  ].join('\n');
 }
 
 async function toBase64(buffer) {

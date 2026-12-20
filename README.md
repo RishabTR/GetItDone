@@ -10,7 +10,7 @@ For a static-only preview:
 python -m http.server 4173 --directory public
 ```
 
-For the full Worker, including `/api/enquiry`, use Wrangler with the three environment variables configured locally:
+For the full Worker, including `/api/enquiry`, use Wrangler with the two email secrets configured locally:
 
 ```bash
 npx wrangler dev
@@ -21,21 +21,20 @@ npx wrangler dev
 1. Push this folder to a GitHub repository.
 2. In the Cloudflare Worker setup, connect the GitHub repository.
 3. Keep the build command empty and use `npx wrangler deploy` as the deploy command.
-4. `wrangler.jsonc` configures `src/index.js` as the Worker and `public/` as the static asset directory.
+4. `wrangler.jsonc` configures `src/index.js` as the Worker, `public/` as static assets, and the `EMAIL` Cloudflare Email Service binding.
 
 There is no framework or build step.
 
 ## Email delivery
 
-The form posts to `/api/enquiry`, handled by the Worker in `src/index.js`. The destination email is not stored in the HTML or JavaScript. The Worker sends through [Resend](https://resend.com) using server-side environment variables.
+The form posts to `/api/enquiry`, handled by the Worker in `src/index.js`. The destination email is not stored in the HTML or JavaScript. The Worker sends through Cloudflare Email Service using the `EMAIL` binding.
 
 In Cloudflare Workers, add these under **Settings → Variables and Secrets** for Production (and Preview if needed):
 
-- `RESEND_API_KEY` — a Resend API key, stored as a secret
-- `CONTACT_EMAIL` — the inbox that should receive enquiries
-- `EMAIL_FROM` — a verified sender, for example `GetItDone <hello@yourdomain.com>`
+- `CONTACT_EMAIL` — the inbox that should receive enquiries, stored as a Secret
+- `EMAIL_FROM` — a sender on your Cloudflare Email Service domain, for example `GetItDone <hello@yourdomain.com>`, stored as a Secret
 
-Verify the sender domain in Resend before testing. The form supports an optional design-document attachment up to 10 MB.
+Before testing, onboard and verify the sending domain in **Compute → Email Service → Email Sending**. On the Workers Free plan, verify the destination inbox in Email Service as well. The form supports an optional design-document attachment up to 10 MB.
 
 ## Next pass after hosting
 
